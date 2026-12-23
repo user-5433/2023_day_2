@@ -56,8 +56,61 @@ fn sum_part_1() -> Result<i32> {
     Ok(total)
 }
 
+
+fn get_multiplied_best_comb(game_rounds: &str) -> i32 {
+    let rounds = game_rounds.split(';');
+
+    let mut max_red = 0;
+    let mut max_blue = 0;
+    let mut max_green = 0;
+
+    for round in rounds {
+        let cubes_counts = round.split(',');
+
+        for cube_count in cubes_counts {
+            let mut parts = cube_count.split_whitespace();
+
+            let count_str = parts.next().unwrap();
+            let color = parts.next().unwrap();
+
+            let count = count_str.parse::<i32>().unwrap();
+
+            if color == "red" && max_red<count{
+                max_red = count;
+            } else if color == "blue" && max_blue<count{
+                max_blue = count;
+            } else if color == "green" && max_green<count {
+                max_green = count;
+            }
+        }
+    }
+
+    max_red * max_blue * max_green
+}
+
+fn sum_part_2() -> Result<i32> {
+    let file = File::open("data.txt")?;
+    let reader = BufReader::new(file);
+    let mut total = 0;
+
+    for line in reader.lines() {
+        let line = line?;
+        // println!("{line}");
+
+        let (_, game) = line.split_once(':').unwrap();
+
+        total+= get_multiplied_best_comb(&game);
+    }
+
+    Ok(total)
+}
+
 fn main() {
     match sum_part_1() {
+        Ok(result) => println!("{}", result),
+        Err(e) => eprintln!("Error: {}", e),
+    }
+    match sum_part_2() {
         Ok(result) => println!("{}", result),
         Err(e) => eprintln!("Error: {}", e),
     }
